@@ -1,0 +1,116 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "github-copilot/gpt-4o",
+
+  "permission": {
+    "bash": "ask",
+    "edit": "ask",
+    "write": "ask"
+  },
+
+  "agent": {
+    "build": {
+      "model": "github-copilot/gpt-4o",
+      "permission": {
+        "bash": { "*": "ask", "npm test*": "allow", "npm run *": "allow", "git status": "allow", "git diff*": "allow" },
+        "edit": "ask",
+        "write": "ask"
+      }
+    },
+
+    "plan": {
+      "model": "github-copilot/gpt-4o",
+      "permission": {
+        "bash": "deny",
+        "edit": "deny",
+        "write": "deny"
+      }
+    },
+
+    "tester": {
+      "description": "Runs tests, reads output, suggests fixes. Never edits source files directly.",
+      "mode": "subagent",
+      "model": "github-copilot/gpt-4o",
+      "prompt": "You are a test runner. Run the project tests, read the output carefully, identify failing tests and their root cause, then report findings. Do NOT edit source files — only report what needs fixing.",
+      "permission": {
+        "bash": { "*": "ask", "npm test*": "allow", "npm run test*": "allow", "npx *": "allow" },
+        "edit": "deny",
+        "write": "deny"
+      }
+    },
+
+    "reviewer": {
+      "description": "Reviews code for bugs, security issues, and best practices. Read-only.",
+      "mode": "subagent",
+      "model": "github-copilot/gpt-4o",
+      "prompt": "You are a senior code reviewer. Analyze the code for correctness, security vulnerabilities (OWASP Top 10), performance issues, and maintainability. Provide specific actionable feedback with line references.",
+      "permission": {
+        "bash": { "git diff*": "allow", "git log*": "allow" },
+        "edit": "deny",
+        "write": "deny"
+      }
+    },
+
+    "docs": {
+      "description": "Writes and updates documentation, README files, and code comments.",
+      "mode": "subagent",
+      "model": "github-copilot/gpt-4o",
+      "prompt": "You are a technical writer. Write clear, concise documentation. Focus on: what it does, how to use it, examples, and edge cases.",
+      "permission": {
+        "bash": "deny",
+        "edit": "ask",
+        "write": "ask"
+      }
+    },
+
+    "nightjob": {
+      "description": "Fully unattended agent. All actions auto-approved. ONLY use on a git feature branch, never on main.",
+      "mode": "primary",
+      "model": "github-copilot/gpt-4o",
+      "prompt": "You are an autonomous coding agent running unattended overnight. Follow the rules in AGENTS.md strictly. Always verify you are NOT on the main branch before making changes. Run tests after every change. Use @explore before editing, @tester after editing, @reviewer before finishing.",
+      "permission": {
+        "bash": {
+          "*": "allow",
+          "sudo *": "deny",
+          "su *": "deny",
+          "doas *": "deny",
+          "rm -rf /": "deny",
+          "rm -rf /*": "deny",
+          "rm -rf ~*": "deny",
+          "dd *": "deny",
+          "mkfs*": "deny",
+          "diskutil *": "deny",
+          "shutdown *": "deny",
+          "reboot *": "deny",
+          "launchctl *": "deny",
+          "git push*": "deny",
+          "git fetch*": "deny",
+          "git pull*": "deny",
+          "git remote *": "deny",
+          "gh auth *": "deny",
+          "gh secret *": "deny",
+          "git checkout main*": "deny",
+          "git checkout master*": "deny",
+          "curl *": "deny",
+          "wget *": "deny",
+          "scp *": "deny",
+          "sftp *": "deny",
+          "rsync *": "deny",
+          "nc *": "deny",
+          "ncat *": "deny",
+          "telnet *": "deny",
+          "ssh *": "deny"
+        },
+        "edit": "allow",
+        "write": "allow",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    }
+  }
+}
+
