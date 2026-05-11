@@ -1,6 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "github-copilot/gpt-4o",
+  // To switch to local Ollama model, change the line above to:
+  // "model": "ollama/qwen2.5-coder:14b",
 
   "permission": {
     "bash": "ask",
