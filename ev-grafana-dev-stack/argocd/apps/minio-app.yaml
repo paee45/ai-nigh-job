@@ -1,0 +1,59 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: minio
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: observability-dev
+
+  source:
+    repoURL: https://charts.min.io
+    chart: minio
+    targetRevision: "5.4.0"
+    helm:
+      releaseName: minio
+      values: |
+        mode: standalone
+
+        rootUser: "tempo-admin"
+        rootPassword: "tempo-secret-change-me"
+
+        persistence:
+          enabled: true
+          size: 10Gi
+
+        buckets:
+          - name: tempo
+            policy: none
+            purge: false
+
+        resources:
+          requests:
+            memory: 256Mi
+            cpu: 100m
+          limits:
+            memory: 512Mi
+            cpu: 500m
+
+        service:
+          type: ClusterIP
+          port: 9000
+
+  destination:
+    server: https://10.0.0.52:6443
+    namespace: observability
+
+  ignoreDifferences:
+    - group: apps
+      kind: StatefulSet
+      jsonPointers:
+        - /status/terminatingReplicas
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

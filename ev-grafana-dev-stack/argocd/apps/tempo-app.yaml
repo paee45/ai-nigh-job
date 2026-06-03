@@ -1,0 +1,123 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tempo
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: observability-dev
+
+  source:
+    repoURL: https://grafana.github.io/helm-charts
+    chart: tempo-distributed
+    targetRevision: "1.61.3"
+    helm:
+      releaseName: tempo
+      values: |
+        traces:
+          otlp:
+            grpc:
+              enabled: true
+            http:
+              enabled: true
+
+        storage:
+          trace:
+            backend: s3
+            s3:
+              bucket: tempo
+              endpoint: minio.observability.svc.cluster.local:9000
+              access_key: tempo-admin
+              secret_key: tempo-secret-change-me
+              insecure: true
+
+        distributor:
+          replicas: 1
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          service:
+            type: NodePort
+            nodePorts:
+              otlpGrpc: 4317
+              otlpHttp: 4318
+
+        ingester:
+          replicas: 1
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          persistence:
+            enabled: true
+            size: 5Gi
+
+        querier:
+          replicas: 1
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+
+        queryFrontend:
+          replicas: 1
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          service:
+            type: NodePort
+            nodePort: 3200
+
+        compactor:
+          replicas: 1
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+
+        memcached:
+          enabled: false
+
+        memcachedExporter:
+          enabled: false
+
+        minio:
+          enabled: false
+
+        prometheusRule:
+          enabled: false
+
+  destination:
+    server: https://10.0.0.52:6443
+    namespace: observability
+
+  ignoreDifferences:
+    - group: apps
+      kind: StatefulSet
+      jsonPointers:
+        - /status/terminatingReplicas
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

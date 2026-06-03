@@ -1,0 +1,31 @@
+services:
+  k3s-node:
+    build:
+      context: ./docker
+      dockerfile: Dockerfile
+      args:
+        # Public key is read at build time and baked into authorized_keys.
+        # Generate once: ssh-keygen -t ed25519 -f ssh_keys/id_ed25519 -N ""
+        SSH_PUBLIC_KEY: "${SSH_PUBLIC_KEY}"
+    container_name: k3s-tempo-node
+    hostname: k3s-node
+    # k3s requires privileged mode to create network namespaces and mount cgroups
+    privileged: true
+    ports:
+      - "2222:22"    # SSH — Terraform connects here locally
+      - "6443:6443"  # k3s API server
+      - "4317:4317"  # Tempo OTLP gRPC (after deploy)
+      - "4318:4318"  # Tempo OTLP HTTP (after deploy)
+      - "3200:3200"  # Tempo query HTTP (after deploy)
+    volumes:
+      # Required for k3s to manage cgroups
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      # Persist k3s data across container restarts
+      - k3s-data:/var/lib/rancher/k3s
+    tmpfs:
+      - /run
+      - /tmp
+    restart: unless-stopped
+
+volumes:
+  k3s-data:

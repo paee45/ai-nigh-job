@@ -1,0 +1,102 @@
+# Tempo distributed — Simple Scalable mode
+# Uses in-cluster MinIO as S3-compatible storage backend
+
+# Simple Scalable = read + write + backend components (no monolithic)
+# Refs: https://grafana.com/docs/tempo/latest/setup/helm-chart/
+
+traces:
+  otlp:
+    grpc:
+      enabled: true
+    http:
+      enabled: true
+
+storage:
+  trace:
+    backend: s3
+    s3:
+      bucket: tempo
+      endpoint: minio.minio.svc.cluster.local:9000
+      access_key: tempo-admin
+      secret_key: tempo-secret-change-me
+      insecure: true   # no TLS for in-cluster MinIO
+
+# Simple Scalable topology: distributor, ingester, querier, query-frontend, compactor
+distributor:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  service:
+    type: NodePort
+    nodePorts:
+      otlpGrpc: 4317
+      otlpHttp: 4318
+
+ingester:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  persistence:
+    enabled: true
+    size: 5Gi
+
+querier:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+queryFrontend:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  service:
+    type: NodePort
+    nodePort: 3200
+
+compactor:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+# Memcached caches (disable for minimal local dev)
+memcached:
+  enabled: false
+
+memcachedExporter:
+  enabled: false
+
+# minio sub-chart disabled — we deploy it separately
+minio:
+  enabled: false
+
+# Grafana Agent / Alloy sidecar not needed here
+prometheusRule:
+  enabled: false
+
+serviceMonitor:
+  enabled: false

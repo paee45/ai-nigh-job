@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: observability-dev-stack # ArgoCD root app for k3s cluster on ev-grafana(dev/uat), now only tempo stack
+  namespace: argocd
+  labels:
+    app.kubernetes.io/component: observability
+    environment: dev
+spec:
+  project: observability-dev
+
+  source:
+    repoURL: https://github.com/Beep-Technologies/ev-infrastructure
+    targetRevision: pa-dev-uat
+    path: observability/dev/ev-grafana-dev-stack/argocd/apps
+
+  destination:
+    # ArgoCD lives in the dev k3s cluster — Application CRD objects are created here.
+    # Each child app has its own destination pointing to the tempo k3s cluster (10.0.0.52).
+    server: https://122.248.231.247:6443
+    namespace: argocd
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

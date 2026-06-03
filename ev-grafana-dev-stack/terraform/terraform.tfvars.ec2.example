@@ -1,0 +1,20 @@
+# terraform.tfvars.ec2.example — PRODUCTION EC2
+# Copy to terraform.tfvars and fill in your values
+
+# EC2 private IP (direct SSH) or public IP
+server_ip            = "10.2.X.X"
+ssh_port             = 22
+ssh_user             = "ec2-user"
+ssh_private_key_path = "~/.ssh/your_key_ed25519"
+
+# Set to true if the EC2 is in a private subnet and needs a jump host
+use_bastion              = true
+bastion_host             = "1.2.3.4"         # Bastion public IP
+bastion_user             = "ec2-user"
+bastion_private_key_path = "~/.ssh/bastion_key_rsa"
+
+kubeconfig_local_path = "~/.kube/config-tempo"
+
+# Pin chart versions for reproducible EC2 deploys
+minio_chart_version  = "14.6.16"
+tempo_chart_version  = "1.9.0"

@@ -1,0 +1,572 @@
+{
+  "version": 4,
+  "terraform_version": "1.15.2",
+  "serial": 60,
+  "lineage": "5020a911-3b08-4f98-5f84-347e88152307",
+  "outputs": {
+    "argocd_get_password": {
+      "value": "kubectl --context k3d-ev-lgtm-local -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d",
+      "type": "string"
+    },
+    "argocd_url": {
+      "value": "http://localhost:8086",
+      "type": "string"
+    },
+    "grafana_url": {
+      "value": "http://localhost:3006",
+      "type": "string"
+    },
+    "kubectl_context": {
+      "value": "k3d-ev-lgtm-local",
+      "type": "string"
+    },
+    "loki_url": {
+      "value": "http://localhost:3106",
+      "type": "string"
+    },
+    "minio_console_url": {
+      "value": "http://localhost:19001",
+      "type": "string"
+    },
+    "minio_s3_url": {
+      "value": "http://localhost:19000",
+      "type": "string"
+    },
+    "otlp_grpc_endpoint": {
+      "value": "localhost:4317",
+      "type": "string"
+    },
+    "prometheus_url": {
+      "value": "http://localhost:9096",
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "mode": "managed",
+      "type": "helm_release",
+      "name": "argocd",
+      "provider": "provider[\"registry.terraform.io/hashicorp/helm\"]",
+      "instances": [
+        {
+          "schema_version": 2,
+          "attributes": {
+            "atomic": false,
+            "chart": "argo-cd",
+            "cleanup_on_fail": false,
+            "create_namespace": true,
+            "dependency_update": false,
+            "description": null,
+            "devel": null,
+            "disable_crd_hooks": false,
+            "disable_openapi_validation": false,
+            "disable_webhooks": false,
+            "force_update": false,
+            "id": "argocd",
+            "keyring": null,
+            "lint": false,
+            "manifest": null,
+            "max_history": 0,
+            "metadata": {
+              "app_version": "v2.14.8",
+              "chart": "argo-cd",
+              "first_deployed": 1778696527,
+              "last_deployed": 1778696527,
+              "name": "argocd",
+              "namespace": "argocd",
+              "notes": "In order to access the server UI you have the following options:\n\n1. kubectl port-forward service/argocd-server -n argocd 8080:443\n\n    and then open the browser on http://localhost:8080 and accept the certificate\n\n2. enable ingress in the values file `server.ingress.enabled` and either\n      - Add the annotation for ssl passthrough: https://argo-cd.readthedocs.io/en/stable/operator-manual/ingress/#option-1-ssl-passthrough\n      - Set the `configs.params.\"server.insecure\"` in the values file and terminate SSL at your ingress: https://argo-cd.readthedocs.io/en/stable/operator-manual/ingress/#option-2-multiple-ingress-objects-and-hosts\n\n\nAfter reaching the UI the first time you can login with username: admin and the random password generated during the installation. You can find the password by running:\n\nkubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath=\"{.data.password}\" | base64 -d\n\n(You should delete the initial secret afterwards as suggested by the Getting Started Guide: https://argo-cd.readthedocs.io/en/stable/getting_started/#4-login-using-the-cli)\n",
+              "revision": 1,
+              "values": "{\"configs\":{\"params\":{\"server.insecure\":true}},\"server\":{\"service\":{\"nodePorts\":{\"http\":30085},\"type\":\"NodePort\"}}}",
+              "version": "7.8.14"
+            },
+            "name": "argocd",
+            "namespace": "argocd",
+            "pass_credentials": false,
+            "postrender": null,
+            "recreate_pods": false,
+            "render_subchart_notes": true,
+            "replace": false,
+            "repository": "https://argoproj.github.io/argo-helm",
+            "repository_ca_file": null,
+            "repository_cert_file": null,
+            "repository_key_file": null,
+            "repository_password": null,
+            "repository_username": null,
+            "reset_values": false,
+            "resources": null,
+            "reuse_values": false,
+            "set": [
+              {
+                "name": "server.service.type",
+                "type": "",
+                "value": "NodePort"
+              },
+              {
+                "name": "server.service.nodePorts.http",
+                "type": "",
+                "value": "30085"
+              },
+              {
+                "name": "configs.params.server\\.insecure",
+                "type": "",
+                "value": "true"
+              }
+            ],
+            "set_list": null,
+            "set_sensitive": null,
+            "set_wo": null,
+            "set_wo_revision": null,
+            "skip_crds": false,
+            "status": "deployed",
+            "take_ownership": false,
+            "timeout": 300,
+            "timeouts": null,
+            "upgrade_install": false,
+            "values": null,
+            "verify": false,
+            "version": "7.8.14",
+            "wait": true,
+            "wait_for_jobs": false
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "repository_password"
+              }
+            ]
+          ],
+          "identity_schema_version": 0,
+          "identity": {
+            "namespace": "argocd",
+            "release_name": "argocd"
+          },
+          "dependencies": [
+            "null_resource.k3d_cluster",
+            "null_resource.stop_old_cluster",
+            "null_resource.wait_cluster"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "kubernetes_config_map",
+      "name": "alloy_logs_config",
+      "provider": "provider[\"registry.terraform.io/hashicorp/kubernetes\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "binary_data": {},
+            "data": {
+              "config.alloy": "// ─── Pod discovery ────────────────────────────────────────────────────────────\n\ndiscovery.kubernetes \"pods\" {\n  role = \"pod\"\n}\n\ndiscovery.relabel \"pod_logs\" {\n  targets = discovery.kubernetes.pods.targets\n\n  // Drop pods that are not running\n  rule {\n    source_labels = [\"__meta_kubernetes_pod_phase\"]\n    regex         = \"Pending|Succeeded|Failed|Completed\"\n    action        = \"drop\"\n  }\n\n  // Set namespace label\n  rule {\n    source_labels = [\"__meta_kubernetes_namespace\"]\n    target_label  = \"namespace\"\n  }\n\n  // Set pod label\n  rule {\n    source_labels = [\"__meta_kubernetes_pod_name\"]\n    target_label  = \"pod\"\n  }\n\n  // Set container label\n  rule {\n    source_labels = [\"__meta_kubernetes_pod_container_name\"]\n    target_label  = \"container\"\n  }\n\n  // Set app label from pod label if present\n  rule {\n    source_labels = [\"__meta_kubernetes_pod_label_app\"]\n    target_label  = \"app\"\n  }\n\n  // Set node label\n  rule {\n    source_labels = [\"__meta_kubernetes_pod_node_name\"]\n    target_label  = \"node\"\n  }\n}\n\n// ─── Log source ───────────────────────────────────────────────────────────────\n\nloki.source.kubernetes \"pod_logs\" {\n  targets    = discovery.relabel.pod_logs.output\n  forward_to = [loki.write.default.receiver]\n}\n\n// ─── Loki write ───────────────────────────────────────────────────────────────\n\nloki.write \"default\" {\n  endpoint {\n    url = \"http://loki.loki.svc.cluster.local:3100/loki/api/v1/push\"\n  }\n}\n"
+            },
+            "id": "alloy/alloy-logs-config",
+            "immutable": false,
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {},
+                "name": "alloy-logs-config",
+                "namespace": "alloy",
+                "resource_version": "686",
+                "uid": "2cac74d9-41dc-4ea3-9a5e-645d0fa13c59"
+              }
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 1,
+          "identity": {
+            "api_version": "v1",
+            "kind": "ConfigMap",
+            "name": "alloy-logs-config",
+            "namespace": "alloy"
+          },
+          "private": "bnVsbA==",
+          "dependencies": [
+            "kubernetes_namespace.namespaces",
+            "null_resource.k3d_cluster",
+            "null_resource.stop_old_cluster",
+            "null_resource.wait_cluster"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "kubernetes_config_map",
+      "name": "alloy_traces_config",
+      "provider": "provider[\"registry.terraform.io/hashicorp/kubernetes\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "binary_data": {},
+            "data": {
+              "config.alloy": "// ─── OTLP receiver (gRPC + HTTP) ─────────────────────────────────────────────\n\notelcol.receiver.otlp \"default\" {\n  grpc {\n    endpoint = \"0.0.0.0:4317\"\n  }\n  http {\n    endpoint = \"0.0.0.0:4318\"\n  }\n  output {\n    traces = [otelcol.processor.batch.default.input]\n  }\n}\n\n// ─── Batch processor ─────────────────────────────────────────────────────────\n\notelcol.processor.batch \"default\" {\n  output {\n    traces = [otelcol.exporter.otlp.tempo.input]\n  }\n}\n\n// ─── Tempo exporter ───────────────────────────────────────────────────────────\n\notelcol.exporter.otlp \"tempo\" {\n  client {\n    endpoint = \"tempo.tempo.svc.cluster.local:4317\"\n    tls {\n      insecure = true\n    }\n  }\n}\n"
+            },
+            "id": "alloy/alloy-traces-config",
+            "immutable": false,
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {},
+                "name": "alloy-traces-config",
+                "namespace": "alloy",
+                "resource_version": "685",
+                "uid": "6f4a7b45-16c7-443a-a55d-4719af436d00"
+              }
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 1,
+          "identity": {
+            "api_version": "v1",
+            "kind": "ConfigMap",
+            "name": "alloy-traces-config",
+            "namespace": "alloy"
+          },
+          "private": "bnVsbA==",
+          "dependencies": [
+            "kubernetes_namespace.namespaces",
+            "null_resource.k3d_cluster",
+            "null_resource.stop_old_cluster",
+            "null_resource.wait_cluster"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "kubernetes_namespace",
+      "name": "namespaces",
+      "provider": "provider[\"registry.terraform.io/hashicorp/kubernetes\"]",
+      "instances": [
+        {
+          "index_key": "alloy",
+          "schema_version": 0,
+          "attributes": {
+            "id": "alloy",
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {},
+                "name": "alloy",
+                "resource_version": "663",
+                "uid": "eefe183b-79c3-41b2-b4f7-9a06a2987709"
+              }
+            ],
+            "timeouts": null,
+            "wait_for_default_service_account": false
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 1,
+          "identity": {
+            "api_version": "v1",
+            "kind": "Namespace",
+            "name": "alloy"
+          },
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiZGVsZXRlIjozMDAwMDAwMDAwMDB9fQ==",
+          "dependencies": [
+            "null_resource.k3d_cluster",
+            "null_resource.stop_old_cluster",
+            "null_resource.wait_cluster"
+          ]
+        },
+        {
+          "index_key": "argocd",
+          "schema_version": 0,
+          "attributes": {
+            "id": "argocd",
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {},
+                "name": "argocd",
+                "resource_version": "664",
+                "uid": "1fef874e-9dda-4124-9e6c-d35b3d799048"
+              }
+            ],
+            "timeouts": null,
+            "wait_for_default_service_account": false
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 1,
+          "identity": {
+            "api_version": "v1",
+            "kind": "Namespace",
+            "name": "argocd"
+          },
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiZGVsZXRlIjozMDAwMDAwMDAwMDB9fQ==",
+          "dependencies": [
+            "null_resource.k3d_cluster",
+            "null_resource.stop_old_cluster",
+            "null_resource.wait_cluster"
+          ]
+        },
+        {
+          "index_key": "demo",
+          "schema_version": 0,
+          "attributes": {
+            "id": "demo",
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {},
+                "name": "demo",
+                "resource_version": "666",
+                "uid": "b823675b-8a9a-4be3-9d86-636725786086"
+              }
+            ],
+            "timeouts": null,
+            "wait_for_default_service_account": false
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 1,
+          "identity": {
+            "api_version": "v1",
+            "kind": "Namespace",
+            "name": "demo"
+          },
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiZGVsZXRlIjozMDAwMDAwMDAwMDB9fQ==",
+          "dependencies": [
+            "null_resource.k3d_cluster",
+            "null_resource.stop_old_cluster",
+            "null_resource.wait_cluster"
+          ]
+        },
+        {
+          "index_key": "loki",
+          "schema_version": 0,
+          "attributes": {
+            "id": "loki",
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {},
+                "name": "loki",
+                "resource_version": "661",
+                "uid": "b1a6f23f-412d-4088-b1fd-c64cf01becad"
+              }
+            ],
+            "timeouts": null,
+            "wait_for_default_service_account": false
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 1,
+          "identity": {
+            "api_version": "v1",
+            "kind": "Namespace",
+            "name": "loki"
+          },
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiZGVsZXRlIjozMDAwMDAwMDAwMDB9fQ==",
+          "dependencies": [
+            "null_resource.k3d_cluster",
+            "null_resource.stop_old_cluster",
+            "null_resource.wait_cluster"
+          ]
+        },
+        {
+          "index_key": "minio",
+          "schema_version": 0,
+          "attributes": {
+            "id": "minio",
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {},
+                "name": "minio",
+                "resource_version": "662",
+                "uid": "cbac318e-9db3-4986-99af-d3804e1ef29c"
+              }
+            ],
+            "timeouts": null,
+            "wait_for_default_service_account": false
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 1,
+          "identity": {
+            "api_version": "v1",
+            "kind": "Namespace",
+            "name": "minio"
+          },
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiZGVsZXRlIjozMDAwMDAwMDAwMDB9fQ==",
+          "dependencies": [
+            "null_resource.k3d_cluster",
+            "null_resource.stop_old_cluster",
+            "null_resource.wait_cluster"
+          ]
+        },
+        {
+          "index_key": "monitoring",
+          "schema_version": 0,
+          "attributes": {
+            "id": "monitoring",
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {},
+                "name": "monitoring",
+                "resource_version": "665",
+                "uid": "09e4695a-1ed6-4369-b56c-10352b7e90d8"
+              }
+            ],
+            "timeouts": null,
+            "wait_for_default_service_account": false
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 1,
+          "identity": {
+            "api_version": "v1",
+            "kind": "Namespace",
+            "name": "monitoring"
+          },
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiZGVsZXRlIjozMDAwMDAwMDAwMDB9fQ==",
+          "dependencies": [
+            "null_resource.k3d_cluster",
+            "null_resource.stop_old_cluster",
+            "null_resource.wait_cluster"
+          ]
+        },
+        {
+          "index_key": "tempo",
+          "schema_version": 0,
+          "attributes": {
+            "id": "tempo",
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {},
+                "name": "tempo",
+                "resource_version": "660",
+                "uid": "4e8e1286-3291-48fa-b7aa-b4626aeb77e2"
+              }
+            ],
+            "timeouts": null,
+            "wait_for_default_service_account": false
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 1,
+          "identity": {
+            "api_version": "v1",
+            "kind": "Namespace",
+            "name": "tempo"
+          },
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiZGVsZXRlIjozMDAwMDAwMDAwMDB9fQ==",
+          "dependencies": [
+            "null_resource.k3d_cluster",
+            "null_resource.stop_old_cluster",
+            "null_resource.wait_cluster"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "null_resource",
+      "name": "build_demo_images",
+      "provider": "provider[\"registry.terraform.io/hashicorp/null\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "1456527645496088775",
+            "triggers": {
+              "image_hash": "04f934a4eb82bd88863de1218ca55834e496008f25741b5be8d3b7297ecc0cc2"
+            }
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "dependencies": [
+            "null_resource.k3d_cluster",
+            "null_resource.stop_old_cluster"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "null_resource",
+      "name": "k3d_cluster",
+      "provider": "provider[\"registry.terraform.io/hashicorp/null\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "7192514504647632420",
+            "triggers": {
+              "cluster_name": "ev-lgtm-local"
+            }
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "dependencies": [
+            "null_resource.stop_old_cluster"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "null_resource",
+      "name": "stop_old_cluster",
+      "provider": "provider[\"registry.terraform.io/hashicorp/null\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "4855996180972976102",
+            "triggers": {
+              "always": "2026-05-13T18:26:38Z"
+            }
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "null_resource",
+      "name": "wait_cluster",
+      "provider": "provider[\"registry.terraform.io/hashicorp/null\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "7446174327988109114",
+            "triggers": {
+              "cluster_name": "ev-lgtm-local"
+            }
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "dependencies": [
+            "null_resource.k3d_cluster",
+            "null_resource.stop_old_cluster"
+          ]
+        }
+      ]
+    }
+  ],
+  "check_results": null
+}

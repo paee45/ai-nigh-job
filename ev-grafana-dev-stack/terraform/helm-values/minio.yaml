@@ -1,0 +1,28 @@
+# MinIO — minimal single-node for local dev / in-cluster S3 backend
+# Tempo will use bucket "tempo" with these credentials
+
+mode: standalone
+
+auth:
+  rootUser: "tempo-admin"
+  rootPassword: "tempo-secret-change-me"
+
+persistence:
+  enabled: true
+  size: 10Gi
+
+defaultBuckets: "tempo"
+
+# Resources — low for local dev
+resources:
+  requests:
+    memory: 256Mi
+    cpu: 100m
+  limits:
+    memory: 512Mi
+    cpu: 500m
+
+service:
+  type: ClusterIP
+  ports:
+    api: 9000
