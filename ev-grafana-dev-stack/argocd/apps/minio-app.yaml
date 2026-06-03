@@ -42,7 +42,7 @@ spec:
           port: 9000
 
   destination:
-    server: https://10.0.0.52:6443
+    server: https://kubernetes.default.svc
     namespace: observability
 
   ignoreDifferences:
